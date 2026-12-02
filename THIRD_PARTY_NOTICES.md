@@ -41,8 +41,29 @@ A copy of the Apache License 2.0 is included at `licenses/Apache-2.0.txt`.
 | Starlette | BSD-3-Clause |
 | Uvicorn | BSD-3-Clause |
 | httpx | BSD-3-Clause |
+| trafilatura | Apache-2.0 |
 | pydantic | MIT |
 | pytest (development only) | MIT |
+
+## trafilatura
+
+- Copyright: Adrien Barbaresi and contributors
+- License: Apache License 2.0
+- Source: https://github.com/adbar/trafilatura
+- Used only to extract readable text from fetched public web pages.
+
+## Web search and encyclopedia sources
+
+Amin's optional search sends the user's search query to DuckDuckGo Lite and
+fetches public pages, including Persian Wikipedia. Search results and page text
+are used transiently in memory to answer the current question and are not
+stored or redistributed by Amin AI.
+
+- DuckDuckGo: https://duckduckgo.com/
+- Wikipedia: https://www.wikipedia.org/
+- Wikipedia content is available under CC BY-SA; Amin shows source links rather
+  than republishing article text as its own. Users must follow the source site's
+  terms when reusing fetched content.
 
 ## Persian evaluation research data
 

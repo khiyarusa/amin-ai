@@ -134,7 +134,7 @@ if (-not (Wait-Health 180)) {
 
 $env:LLAMA_BASE_URL = "http://127.0.0.1:$Port"
 $env:AMIN_BACKEND = $backend
-$env:AMIN_MODEL_DISPLAY = "Amin AI 0.1"
+$env:AMIN_MODEL_DISPLAY = "Amin AI 0.2"
 
 Write-Host "Engine ready on port $Port ($backend)." -ForegroundColor Green
 Write-Host "Starting the Amin web interface..." -ForegroundColor Gray

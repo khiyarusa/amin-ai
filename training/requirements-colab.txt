@@ -8,4 +8,5 @@ sentencepiece
 protobuf
 huggingface_hub
 gguf
+trafilatura>=2.0
 jinja2

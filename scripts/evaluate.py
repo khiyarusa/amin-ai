@@ -14,6 +14,7 @@ Usage (from the project root, with the model server running):
 from __future__ import annotations
 
 import argparse
+import asyncio
 import datetime as dt
 import json
 import re
@@ -30,7 +31,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from app.config import Settings  # noqa: E402
-from app.prompt import SYSTEM_PROMPT  # noqa: E402
+from app.context import build_context  # noqa: E402
+from app.knowledge import get_knowledge_base  # noqa: E402
+from app.search import WebSearch  # noqa: E402
 
 DEFAULT_DATA = ROOT / "eval" / "persian_eval.jsonl"
 DEFAULT_OUT = ROOT / "eval" / "results"
@@ -276,6 +279,8 @@ def main() -> int:
     parser.add_argument("--temperature", type=float, default=None)
     parser.add_argument("--timeout", type=float, default=180.0)
     parser.add_argument("--label", default="")
+    parser.add_argument("--web", action="store_true", help="run source-grounded web search")
+    parser.add_argument("--no-knowledge", action="store_true", help="disable the local Iranian knowledge base")
     parser.add_argument("--fail-under", type=float, default=None, help="exit 3 if auto pass rate is below this percent")
     args = parser.parse_args()
 
@@ -294,6 +299,12 @@ def main() -> int:
         raise SystemExit("هیچ پرسشی با این فیلترها پیدا نشد.")
 
     base_url = args.base_url.rstrip("/")
+    search = WebSearch(
+        timeout=min(7.0, settings.search_timeout),
+        max_results=settings.search_max_results,
+        max_context_chars=settings.search_context_chars,
+    ) if args.web else None
+    knowledge = None if args.no_knowledge else get_knowledge_base()
     meta = server_metadata(base_url, args.timeout)
     if meta.get("health_status") is None and meta.get("health_error"):
         raise SystemExit(
@@ -328,7 +339,19 @@ def main() -> int:
     connection_failed = False
 
     for index, item in enumerate(items, 1):
-        messages: list[dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
+        query = item["turns"][-1]
+        built = asyncio.run(
+            build_context(
+                query,
+                settings,
+                search,
+                knowledge,
+                web_enabled=args.web,
+            )
+        )
+        messages: list[dict[str, str]] = [
+            {"role": "system", "content": built.system_prompt}
+        ]
         outputs: list[str] = []
         total_tokens = 0
         total_timing: dict[str, Any] = {}
@@ -337,7 +360,9 @@ def main() -> int:
 
         max_tokens = args.max_tokens or int(item.get("max_tokens", settings.max_tokens))
         try:
-            for turn_index, turn in enumerate(item["turns"]):
+            if built.fallback:
+                outputs = [built.fallback]
+            for turn_index, turn in enumerate([] if built.fallback else item["turns"]):
                 messages.append({"role": "user", "content": turn})
                 reply = chat(
                     base_url, messages, settings, max_tokens, args.timeout
@@ -374,6 +399,9 @@ def main() -> int:
             "elapsed_s": round(elapsed, 2),
             "completion_tokens": total_tokens,
             "timings": total_timing,
+            "web_used": built.web_used,
+            "web_error": built.web_error,
+            "sources": [source.as_public() for source in built.sources],
             "error": error,
         }
         results["results"].append(row)

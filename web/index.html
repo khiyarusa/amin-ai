@@ -49,22 +49,23 @@
         </div>
         <h2>سلام، من امین هستم.</h2>
         <p class="welcome-lead">یک دستیار فارسی‌زبان برای پرسش، توضیح و گفتگوی روزمره. همه‌چیز روی همین رایانه اجرا می‌شود.</p>
+        <p class="welcome-date" id="today"></p>
         <div class="suggestions" id="suggestions">
-          <button type="button" class="suggestion" data-prompt="فتوسنتز را خیلی ساده و برای یک نوجوان توضیح بده.">
-            <span class="suggestion-title">توضیح ساده</span>
-            <span>فتوسنتز را برای یک نوجوان توضیح بده</span>
+          <button type="button" class="suggestion" data-prompt="نوروز را کوتاه و دقیق توضیح بده و بگو چه آیین‌هایی دارد.">
+            <span class="suggestion-title">فرهنگ ایران</span>
+            <span>نوروز را دقیق توضیح بده</span>
           </button>
-          <button type="button" class="suggestion" data-prompt="یک شعر کوتاه فارسی درباره بهار بگو.">
+          <button type="button" class="suggestion" data-prompt="یک بیت از حافظ بخوان و معنی ساده‌اش را توضیح بده.">
             <span class="suggestion-title">شعر و ادبیات</span>
-            <span>یک شعر کوتاه درباره بهار بگو</span>
+            <span>یک بیت از حافظ + معنی ساده</span>
           </button>
-          <button type="button" class="suggestion" data-prompt="چهار جمله فارسی بنویس که هر چهار جمله با حرف «د» شروع شوند.">
-            <span class="suggestion-title">تمرین زبان</span>
-            <span>چهار جمله با حرف «د» بنویس</span>
+          <button type="button" class="suggestion" data-prompt="قیمت دلار امروز چند تومان است؟ منبع را هم بگو.">
+            <span class="suggestion-title">جست‌وجوی وب</span>
+            <span>قیمت دلار امروز + منبع</span>
           </button>
-          <button type="button" class="suggestion" data-prompt="برای مطالعه روزانه یک برنامه ساده و واقع‌بینانه پیشنهاد بده.">
-            <span class="suggestion-title">برنامه‌ریزی</span>
-            <span>یک برنامه مطالعه روزانه پیشنهاد بده</span>
+          <button type="button" class="suggestion" data-prompt="برای یک سفر سه‌روزه به یزد یک برنامه واقع‌بینانه بده.">
+            <span class="suggestion-title">سفر ایرانی</span>
+            <span>برنامه سه‌روزه یزد</span>
           </button>
         </div>
       </section>
@@ -74,6 +75,14 @@
 
     <footer class="composer-area">
       <div class="composer-inner">
+        <div class="composer-tools">
+          <button class="web-toggle" id="web-toggle" type="button" aria-pressed="true" title="جست‌وجو در وب برای پاسخ‌های به‌روز">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.8 12h16.4M12 3.6c2.6 2.4 2.6 14.4 0 16.8M12 3.6c-2.6 2.4-2.6 14.4 0 16.8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+            <span>جست‌وجوی وب</span>
+            <span class="toggle-dot" aria-hidden="true"></span>
+          </button>
+          <span class="tool-hint" id="web-hint">برای پاسخ‌های تازه، از منابع وب استفاده می‌شود.</span>
+        </div>
         <form class="composer" id="composer" autocomplete="off">
           <textarea id="composer-input" rows="1" maxlength="4000"
             placeholder="پیام خود را بنویسید…" aria-label="متن پیام"></textarea>
@@ -85,7 +94,7 @@
           </button>
         </form>
         <div class="composer-meta">
-          <p class="disclaimer">امین ممکن است اشتباه کند؛ پاسخ‌های مهم را بررسی کنید. این نسخه به اینترنت متصل نیست.</p>
+          <p class="disclaimer">امین ممکن است اشتباه کند؛ پاسخ‌های مهم را بررسی کنید. با روشن بودن وب، عبارت جست‌وجو به منابع بیرونی ارسال می‌شود.</p>
           <p class="speed" id="speed" aria-live="off"></p>
         </div>
       </div>
@@ -100,7 +109,8 @@
     <div class="about-body">
       <p><strong>امین ای‌آی</strong> یک دستیار فارسی‌زبان است که رابط، رفتار و بسته‌بندی آن مستقل طراحی شده و روی یک مدل زبانی باز و کوچک اجرا می‌شود.</p>
       <p>مدل پایه: <strong id="about-model">Qwen3-1.7B</strong> با مجوز <strong id="about-license">Apache-2.0</strong>. مدل پایه توسط Alibaba Qwen ساخته شده است. امین مدل پایه را از صفر نساخته و این نسخه هنوز آموزش اختصاصی فارسی ندیده است.</p>
-      <p>همه پردازش‌ها روی همین رایانه انجام می‌شود. گفتگوها در حافظه مرورگر می‌مانند و با تازه‌سازی صفحه پاک می‌شوند. این نسخه برای جست‌وجوی اینترنت یا ذخیره‌سازی دائمی گفتگو طراحی نشده است.</p>
+      <p>همه پردازش مدل روی همین رایانه انجام می‌شود. گفتگوها در حافظه مرورگر می‌مانند و با تازه‌سازی صفحه پاک می‌شوند. اگر «جست‌وجوی وب» روشن باشد، فقط عبارت جست‌وجو و آدرس منابع عمومی برای دریافت نتیجه به DuckDuckGo و ویکی‌پدیا فرستاده می‌شود؛ متن گفتگو ذخیره نمی‌شود.</p>
+      <p>امین یک لایه دانش فرهنگی ایرانی و جست‌وجوی منبع‌دار دارد. این لایه مدل پایه را از صفر نساخته و جای آموزش اختصاصی را نمی‌گیرد؛ اما پاسخ‌های فرهنگی و به‌روز را قابل بررسی‌تر می‌کند.</p>
       <dl class="about-facts">
         <div><dt>نسخه</dt><dd id="about-version">۰.۱</dd></div>
         <div><dt>موتور</dt><dd id="about-backend">محلی</dd></div>

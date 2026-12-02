@@ -19,7 +19,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from app.config import Settings, get_settings
+from app.context import build_context
+from app.knowledge import KnowledgeBase, get_knowledge_base
 from app.llm import ChatParams, LlamaClient, UpstreamError
+from app.search import WebSearch, needs_search
 
 logger = logging.getLogger("amin")
 
@@ -30,10 +33,18 @@ class Message(BaseModel):
     role: Literal["user", "assistant"]
     content: str = Field(min_length=1, max_length=8000)
 
+    @field_validator("content")
+    @classmethod
+    def content_must_not_be_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("پیام خالی است.")
+        return value
+
 
 class ChatRequest(BaseModel):
     messages: list[Message] = Field(min_length=1, max_length=40)
     max_tokens: int | None = Field(default=None, ge=32, le=1024)
+    web: bool = False
 
     @field_validator("messages")
     @classmethod
@@ -44,7 +55,7 @@ class ChatRequest(BaseModel):
 
 
 def prepare_messages(
-    messages: list[Message], settings: Settings
+    messages: list[Message], settings: Settings, max_chars: int | None = None
 ) -> list[dict[str, str]]:
     """Keep recent turns within a small context budget, then add the system prompt."""
     clean = [
@@ -53,11 +64,12 @@ def prepare_messages(
         if m.content.strip()
     ][-settings.max_history_messages :]
 
+    budget = max_chars or settings.max_history_chars
     total = 0
     kept: list[dict[str, str]] = []
     for item in reversed(clean):
         total += len(item["content"])
-        if kept and total > settings.max_history_chars:
+        if kept and total > budget:
             break
         kept.append(item)
     kept.reverse()
@@ -73,12 +85,30 @@ def _sse(event: dict[str, Any]) -> str:
     return f"data: {data}\n\n"
 
 
+def _query_from(messages: list[Message]) -> str:
+    users = [m.content.strip() for m in messages if m.role == "user"]
+    if not users:
+        return ""
+    query = users[-1]
+    if len(query) < 14 and len(users) > 1:
+        query = f"{users[-2]} {query}"
+    return query[:400]
+
+
 def create_app(
     settings: Settings | None = None,
     client: LlamaClient | None = None,
+    search: WebSearch | None = None,
+    knowledge: KnowledgeBase | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     llama = client or LlamaClient(settings.llama_base_url, settings.request_timeout)
+    web = search or WebSearch(
+        timeout=min(7.0, settings.search_timeout),
+        max_results=settings.search_max_results,
+        max_context_chars=settings.search_context_chars,
+    )
+    kb = knowledge or get_knowledge_base()
 
     app = FastAPI(
         title="Amin AI",
@@ -89,6 +119,8 @@ def create_app(
     )
     app.state.settings = settings
     app.state.llama = llama
+    app.state.search = web
+    app.state.knowledge = kb
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):  # type: ignore[no-untyped-def]
@@ -133,7 +165,8 @@ def create_app(
             "base_model_url": settings.base_model_url,
             "backend": settings.backend,
             "capabilities": {
-                "web_search": False,
+                "web_search": True,
+                "knowledge_base": True,
                 "local_only": True,
                 "streaming": True,
             },
@@ -154,20 +187,71 @@ def create_app(
             )
 
         try:
-            messages = prepare_messages(payload.messages, settings)
+            prepare_messages(payload.messages, settings)
         except ValueError as exc:
             return JSONResponse({"detail": str(exc)}, status_code=422)
 
+        query = _query_from(payload.messages)
         params = ChatParams(
             temperature=settings.temperature,
             top_p=settings.top_p,
             top_k=settings.top_k,
             max_tokens=payload.max_tokens or settings.max_tokens,
         )
+        do_web = payload.web and needs_search(query)
 
         async def event_stream() -> AsyncIterator[str]:
             started = time.perf_counter()
             try:
+                if do_web:
+                    yield _sse(
+                        {"type": "status", "message": "در حال جست‌وجوی وب…"}
+                    )
+
+                built = await build_context(
+                    query, settings, web, kb, web_enabled=do_web
+                )
+                if built.web_error:
+                    yield _sse({"type": "warning", "message": built.web_error})
+                if built.sources:
+                    yield _sse(
+                        {
+                            "type": "sources",
+                            "sources": [source.as_public() for source in built.sources],
+                        }
+                    )
+
+                if built.fallback:
+                    yield _sse({"type": "delta", "text": built.fallback})
+                    yield _sse(
+                        {
+                            "type": "done",
+                            "usage": {"completion_tokens": 0},
+                            "timings": {},
+                            "elapsed_ms": round((time.perf_counter() - started) * 1000),
+                            "web_used": built.web_used,
+                        }
+                    )
+                    return
+
+                max_history = (
+                    settings.web_history_chars
+                    if built.web_used or built.sources
+                    else settings.max_history_chars
+                )
+                try:
+                    messages = prepare_messages(
+                        payload.messages, settings, max_chars=max_history
+                    )
+                except ValueError as exc:
+                    yield _sse({"type": "error", "message": str(exc)})
+                    return
+
+                messages[0]["content"] = built.system_prompt
+
+                if await request.is_disconnected():
+                    return
+
                 async for event in llama.stream_chat(messages, params):
                     if await request.is_disconnected():
                         break
@@ -175,6 +259,7 @@ def create_app(
                         event["elapsed_ms"] = round(
                             (time.perf_counter() - started) * 1000
                         )
+                        event["web_used"] = built.web_used
                     yield _sse(event)
             except UpstreamError as exc:
                 logger.warning("Upstream error: %s", exc)

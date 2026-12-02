@@ -73,6 +73,23 @@ When distributing Amin AI or a model derived from it, keep:
 Amin AI must not be described as a model "created from scratch" or as an
 independently trained foundation model.
 
+## Product layer added (Stage 2, weights unchanged)
+
+Amin 0.2 adds an Iranian product layer **without modifying the base weights**:
+
+- Persian/Iranian system persona and tone (`app/prompt.py`).
+- 34 curated Iranian culture entries with Wikipedia sources
+  (`data/knowledge/iran_culture.jsonl`), used through retrieval.
+- Optional DuckDuckGo Lite + Wikipedia search with numbered citations
+  (`app/search.py`, `app/context.py`).
+- Jalali date in the interface and in date-sensitive answers.
+- No training, no adapter, no weight merge. The base model remains exactly the
+  Qwen3-1.7B file whose SHA-256 is recorded above.
+
+This means the product can *feel* and behave more Iranian, but the underlying
+model is still Qwen3-1.7B and must be described that way in technical/provenance
+contexts. A genuinely Persian-trained base requires the Stage 2 QLoRA work.
+
 ## Stage 2 experiment (prepared, not trained)
 
 | Field | Value |
@@ -95,3 +112,4 @@ configuration, hardware and before/after results here.
 | Date | Change | Effect on weights |
 |---|---|---|
 | 2026-12-02 | Stage 1: Qwen3-1.7B Q4_K_M selected; prompt + UI + eval added | None |
+| 2026-12-02 | Amin 0.2: web search, Iranian knowledge base, Jalali date, citation UI | None (base file unchanged) |

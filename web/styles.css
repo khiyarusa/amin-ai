@@ -234,6 +234,16 @@ html[data-theme="dark"] .brand-mark { color: #f0cf7c; }
   font-size: 14.5px;
   line-height: 1.9;
 }
+.welcome-date {
+  width: max-content;
+  margin: 14px auto 0;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+  color: var(--muted);
+  font-size: 11px;
+}
 
 .suggestions {
   display: grid;
@@ -312,6 +322,12 @@ html[data-theme="dark"] .brand-mark { color: #f0cf7c; }
   gap: 8px;
 }
 .msg.user .msg-role { justify-content: flex-end; }
+.msg-status {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 11px;
+  animation: blink 1.6s infinite ease-in-out;
+}
 .msg-content {
   display: inline-block;
   max-width: 100%;
@@ -371,6 +387,89 @@ html[data-theme="dark"] .brand-mark { color: #f0cf7c; }
 .msg-content pre code { background: none; padding: 0; color: inherit; font-size: 12.5px; line-height: 1.65; }
 .msg.user .msg-content code { background: rgba(255, 255, 255, 0.16); }
 .msg.user .msg-content a { color: #fff; }
+.cite {
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  margin-inline: 1px;
+  vertical-align: super;
+  line-height: 0;
+}
+
+.msg-sources {
+  display: inline-block;
+  width: fit-content;
+  max-width: min(100%, 640px);
+  margin-top: 6px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-soft) 75%, transparent);
+}
+.sources-title {
+  margin-bottom: 5px;
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.sources-list {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sources-list a {
+  display: flex;
+  min-width: 260px;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 3px 4px;
+  border-radius: 7px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: 11px;
+}
+.sources-list a:hover { background: var(--surface); color: var(--ink); }
+.source-num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+}
+.source-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.source-host {
+  margin-inline-start: auto;
+  flex: none;
+  max-width: 35%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: 9.5px;
+  direction: ltr;
+}
+.warning-box {
+  margin-top: 6px;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, #b6842f 35%, var(--line));
+  border-radius: 9px;
+  background: color-mix(in srgb, #b6842f 8%, var(--surface));
+  color: var(--muted);
+  font-size: 11px;
+}
 
 .msg-footer {
   display: flex;
@@ -420,6 +519,44 @@ html[data-theme="dark"] .brand-mark { color: #f0cf7c; }
   background: linear-gradient(to top, var(--bg) 55%, transparent);
 }
 .composer-inner { max-width: 860px; margin: 0 auto; }
+
+.composer-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px 7px;
+}
+.web-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 10.5px;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.web-toggle svg { width: 14px; height: 14px; }
+.web-toggle:hover { border-color: var(--line-strong); color: var(--ink); }
+.web-toggle.is-on {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+  background: var(--accent-soft);
+}
+.toggle-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.web-toggle.is-on .toggle-dot {
+  background: #2f9e74;
+  box-shadow: 0 0 0 3px rgba(47, 158, 116, 0.14);
+}
+.tool-hint { color: var(--muted); font-size: 10px; }
 
 .composer {
   display: flex;
@@ -573,6 +710,7 @@ html[data-theme="dark"] .brand-mark { color: #f0cf7c; }
   .msg.user { grid-template-columns: minmax(0, 1fr) 30px; }
   .msg-content { padding: 11px 14px; font-size: 14px; }
   .composer-area { padding: 8px 12px 10px; }
+  .tool-hint { display: none; }
   .disclaimer { font-size: 9.5px; }
   .speed { display: none; }
   .about-facts { grid-template-columns: 1fr; }

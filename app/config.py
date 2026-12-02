@@ -12,7 +12,7 @@ from functools import lru_cache
 
 from app.prompt import SYSTEM_PROMPT
 
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.2.0"
 
 
 def _env_int(name: str, default: int) -> int:
@@ -41,7 +41,7 @@ class Settings:
     app_name_latin: str = "Amin AI"
     version: str = APP_VERSION
     llama_base_url: str = "http://127.0.0.1:8080"
-    model_display: str = "Amin AI 0.1"
+    model_display: str = "Amin AI 0.2"
     base_model: str = "Qwen3-1.7B"
     base_model_license: str = "Apache-2.0"
     base_model_url: str = "https://huggingface.co/Qwen/Qwen3-1.7B"
@@ -59,6 +59,12 @@ class Settings:
     max_history_chars: int = 2600
     max_input_chars: int = 3200
     max_body_bytes: int = 64_000
+
+    # Web search / retrieval
+    search_timeout: float = 12.0
+    search_max_results: int = 4
+    search_context_chars: int = 1800
+    web_history_chars: int = 1000
 
     system_prompt: str = SYSTEM_PROMPT
 
@@ -78,6 +84,12 @@ class Settings:
             ),
             max_history_chars=_env_int("AMIN_MAX_HISTORY_CHARS", cls.max_history_chars),
             max_input_chars=_env_int("AMIN_MAX_INPUT_CHARS", cls.max_input_chars),
+            search_timeout=_env_float("AMIN_SEARCH_TIMEOUT", cls.search_timeout),
+            search_max_results=_env_int("AMIN_SEARCH_MAX_RESULTS", cls.search_max_results),
+            search_context_chars=_env_int(
+                "AMIN_SEARCH_CONTEXT_CHARS", cls.search_context_chars
+            ),
+            web_history_chars=_env_int("AMIN_WEB_HISTORY_CHARS", cls.web_history_chars),
         )
 
 

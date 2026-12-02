@@ -21,6 +21,9 @@ const els = {
   aboutDialog: document.getElementById("about-dialog"),
   aboutClose: document.getElementById("about-close"),
   toast: document.getElementById("toast"),
+  webToggle: document.getElementById("web-toggle"),
+  webHint: document.getElementById("web-hint"),
+  today: document.getElementById("today"),
 };
 
 const state = {
@@ -29,6 +32,9 @@ const state = {
   controller: null,
   streamText: "",
   generation: 0,
+  web: localStorage.getItem("amin-web") !== "off",
+  pendingSources: [],
+  pendingWarning: "",
 };
 
 const faNumber = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 });
@@ -123,6 +129,9 @@ function inline(text) {
   let safe = escapeHtml(text);
   safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
   safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  // Source markers are plain superscripts; the source list below the answer
+  // carries the actual links, so duplicate IDs across messages are impossible.
+  safe = safe.replace(/\[(\d{1,2})\]/g, '<sup class="cite">$1</sup>');
   return safe;
 }
 
@@ -161,7 +170,9 @@ function addMessage(role, content) {
     <div class="msg-avatar" aria-hidden="true">${avatar}</div>
     <div class="msg-body">
       <div class="msg-role">${label}</div>
+      <div class="msg-status" hidden></div>
       <div class="msg-content"></div>
+      <div class="msg-sources" hidden></div>
       <div class="msg-footer"></div>
     </div>`;
   const body = article.querySelector(".msg-content");
@@ -182,12 +193,83 @@ function setTyping(article) {
   body.innerHTML = '<span class="typing" aria-label="امین در حال نوشتن است"><span></span><span></span><span></span></span>';
 }
 
+function setMessageStatus(article, text) {
+  const status = article.querySelector(".msg-status");
+  status.textContent = text || "";
+  status.hidden = !text;
+}
+
+function hideMessageStatus(article) {
+  const status = article.querySelector(".msg-status");
+  if (status) {
+    status.hidden = true;
+    status.textContent = "";
+  }
+}
+
+function safeUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+function addSources(article, sources) {
+  const box = article.querySelector(".msg-sources");
+  if (!box || !sources.length) return;
+  box.innerHTML = "";
+  const title = document.createElement("div");
+  title.className = "sources-title";
+  title.textContent = "منابع";
+  box.appendChild(title);
+  const list = document.createElement("ol");
+  list.className = "sources-list";
+  for (const source of sources) {
+    const url = safeUrl(source.url);
+    if (!url) continue;
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = url.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.title = source.snippet || "";
+    const num = document.createElement("span");
+    num.className = "source-num";
+    num.textContent = n(source.id || list.children.length + 1);
+    const label = document.createElement("span");
+    label.className = "source-title";
+    label.textContent = source.title || url.hostname;
+    const host = document.createElement("span");
+    host.className = "source-host";
+    host.textContent = source.kind === "knowledge" ? "دانش امین" : url.hostname.replace(/^www\./, "");
+    link.append(num, label, host);
+    item.appendChild(link);
+    list.appendChild(item);
+  }
+  if (list.children.length) {
+    box.appendChild(list);
+    box.hidden = false;
+  }
+}
+
+function addWarning(article, text) {
+  if (!text) return;
+  const body = article.querySelector(".msg-body");
+  const footer = article.querySelector(".msg-footer");
+  const box = document.createElement("div");
+  box.className = "warning-box";
+  box.textContent = text;
+  body.insertBefore(box, footer);
+}
+
 function updateAssistant(article, text) {
   const body = article.querySelector(".msg-content");
   body.innerHTML = renderMarkdown(text);
 }
 
-function addFooter(article, { text, ms, tokens, done }) {
+function addFooter(article, { ms, tokens, done, webUsed }) {
   const footer = article.querySelector(".msg-footer");
   footer.innerHTML = "";
   const meta = document.createElement("span");
@@ -197,6 +279,7 @@ function addFooter(article, { text, ms, tokens, done }) {
   if (typeof tokens === "number" && tokens > 0 && ms > 0) {
     parts.push(`${n(tokens / (ms / 1000))} توکن بر ثانیه`);
   }
+  if (webUsed) parts.push("با منبع وب");
   meta.textContent = parts.join(" · ");
   footer.appendChild(meta);
 
@@ -297,6 +380,8 @@ async function runAssistant() {
   hideWelcome();
   setBusy(true);
   state.streamText = "";
+  state.pendingSources = [];
+  state.pendingWarning = "";
   const generation = state.generation;
   const article = addMessage("assistant", "");
   article.dataset.raw = "";
@@ -313,22 +398,31 @@ async function runAssistant() {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: state.messages }),
+      body: JSON.stringify({ messages: state.messages, web: state.web }),
       signal: controller.signal,
     });
 
     await readSse(response, async (event) => {
       if (generation !== state.generation) return;
       if (event.type === "delta") {
+        hideMessageStatus(article);
         state.streamText += event.text;
         article.dataset.raw = state.streamText;
         updateAssistant(article, state.streamText);
         scrollToBottom();
+      } else if (event.type === "status") {
+        setMessageStatus(article, event.message || "در حال جست‌وجو…");
+      } else if (event.type === "sources") {
+        state.pendingSources = Array.isArray(event.sources) ? event.sources : [];
+      } else if (event.type === "warning") {
+        state.pendingWarning = event.message || "";
+        setMessageStatus(article, event.message || "");
       } else if (event.type === "done") {
         const usage = event.usage || {};
         finalMeta = {
           tokens: usage.completion_tokens || 0,
           ms: event.elapsed_ms || 0,
+          webUsed: Boolean(event.web_used),
         };
       } else if (event.type === "error") {
         throw new Error(event.message || "خطا در دریافت پاسخ.");
@@ -339,6 +433,9 @@ async function runAssistant() {
     if (!text) throw new Error("پاسخی دریافت نشد. لطفاً دوباره تلاش کنید.");
 
     article.dataset.raw = text;
+    hideMessageStatus(article);
+    addWarning(article, state.pendingWarning);
+    addSources(article, state.pendingSources);
     state.messages.push({ role: "assistant", content: text });
     addFooter(article, { ...finalMeta, done: true });
     if (finalMeta.tokens && finalMeta.ms) {
@@ -350,6 +447,9 @@ async function runAssistant() {
       const text = state.streamText.trim();
       if (text) {
         article.dataset.raw = text;
+        hideMessageStatus(article);
+        addWarning(article, state.pendingWarning);
+        addSources(article, state.pendingSources);
         state.messages.push({ role: "assistant", content: text });
         addFooter(article, { ...finalMeta, done: true });
         const note = document.createElement("span");
@@ -409,6 +509,8 @@ els.newChat.addEventListener("click", () => {
   if (state.busy) state.controller?.abort();
   state.messages = [];
   state.streamText = "";
+  state.pendingSources = [];
+  state.pendingWarning = "";
   state.controller = null;
   setBusy(false);
   els.messages.innerHTML = "";
@@ -439,6 +541,30 @@ async function checkHealth() {
   }
 }
 
+function applyWebToggle() {
+  els.webToggle.setAttribute("aria-pressed", String(state.web));
+  els.webToggle.classList.toggle("is-on", state.web);
+  els.webHint.textContent = state.web
+    ? "برای پاسخ‌های تازه، از منابع وب استفاده می‌شود."
+    : "جست‌وجوی وب خاموش است؛ پاسخ‌ها فقط از دانش مدل می‌آیند.";
+}
+
+els.webToggle.addEventListener("click", () => {
+  state.web = !state.web;
+  localStorage.setItem("amin-web", state.web ? "on" : "off");
+  applyWebToggle();
+});
+
+function setToday() {
+  try {
+    els.today.textContent = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+      dateStyle: "full",
+    }).format(new Date());
+  } catch {
+    els.today.textContent = "";
+  }
+}
+
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   document.querySelector('meta[name="theme-color"]').content =
@@ -448,6 +574,8 @@ function applyTheme(theme) {
 const savedTheme = localStorage.getItem("amin-theme");
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
 applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
+applyWebToggle();
+setToday();
 
 els.theme.addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
