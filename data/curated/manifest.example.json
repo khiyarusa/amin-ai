@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "datasets": [
+    {
+      "name": "example-do-not-train",
+      "status": "example",
+      "description": "Template only. Replace with a real, licensed dataset in Stage 2.",
+      "source_url": "https://example.org/dataset",
+      "license": "CC-BY-4.0",
+      "license_evidence": "https://example.org/dataset/license",
+      "consent": "public license permits training and redistribution",
+      "language": "fa",
+      "format": "jsonl",
+      "file": "train.jsonl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "num_examples": 0,
+      "collected_at": "2026-12-02",
+      "pii_reviewed": false,
+      "eval_overlap_checked": false,
+      "notes": "Never use this example entry as-is."
+    }
+  ]
+}

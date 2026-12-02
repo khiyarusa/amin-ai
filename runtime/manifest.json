@@ -1,0 +1,31 @@
+{
+  "llama_cpp_version": "b12929",
+  "llama_cpp_version_string": "1.1.0-dev (build 12929)",
+  "release_page": "https://github.com/ggml-org/llama.cpp/releases/tag/b12929",
+  "assets": {
+    "win-vulkan-x64": {
+      "file": "llama-b12929-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12929/llama-b12929-bin-win-vulkan-x64.zip",
+      "sha256": "53cfc1227589d25e9b2ecf4422f0dc109e295d89c36689adcb82de715c250f1f",
+      "size_bytes": 38095397,
+      "extract_dir": "runtime/llama-vulkan",
+      "notes": "AMD GPU via Vulkan. Used automatically on the target Windows PC."
+    },
+    "win-cpu-x64": {
+      "file": "llama-b12929-bin-win-cpu-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12929/llama-b12929-bin-win-cpu-x64.zip",
+      "sha256": "7f9c7aeee49e6b1c33f2d87c98b45f2a341e2cd904290455576f929c27352efa",
+      "size_bytes": 25565448,
+      "extract_dir": "runtime/llama-cpu",
+      "notes": "CPU-only fallback for Windows."
+    },
+    "linux-x64": {
+      "file": "llama-b12929-bin-ubuntu-x64.tar.gz",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12929/llama-b12929-bin-ubuntu-x64.tar.gz",
+      "sha256": "683bf10b1e76e6277fe3d3c37c49088d89b742b53696f598cbfa47e25af4d7a4",
+      "size_bytes": 23723012,
+      "extract_dir": "runtime/llama-linux",
+      "notes": "Development/smoke-test runtime for Linux. Not for production hosting."
+    }
+  }
+}

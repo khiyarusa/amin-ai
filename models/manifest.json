@@ -1,0 +1,37 @@
+{
+  "default": "qwen3-1.7b-q4km",
+  "profiles": {
+    "qwen3-1.7b-q4km": {
+      "display_name": "Amin AI 0.1 (Qwen3-1.7B Q4_K_M)",
+      "base_model": "Qwen3-1.7B",
+      "upstream_repo": "Qwen/Qwen3-1.7B",
+      "gguf_repo": "unsloth/Qwen3-1.7B-GGUF",
+      "file": "Qwen3-1.7B-Q4_K_M.gguf",
+      "url": "https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_K_M.gguf",
+      "sha256": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897",
+      "size_bytes": 1107409472,
+      "quantization": "Q4_K_M",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/Qwen/Qwen3-1.7B/blob/main/LICENSE",
+      "context_length": 32768,
+      "recommended_context": 4096,
+      "notes": "Selected Stage 1 baseline. Best Persian score among tested sub-2B models."
+    },
+    "qwen3-0.6b-q4km": {
+      "display_name": "Amin AI 0.1 Lite (Qwen3-0.6B Q4_K_M)",
+      "base_model": "Qwen3-0.6B",
+      "upstream_repo": "Qwen/Qwen3-0.6B",
+      "gguf_repo": "unsloth/Qwen3-0.6B-GGUF",
+      "file": "Qwen3-0.6B-Q4_K_M.gguf",
+      "url": "https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf",
+      "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+      "size_bytes": 396705472,
+      "quantization": "Q4_K_M",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/LICENSE",
+      "context_length": 32768,
+      "recommended_context": 4096,
+      "notes": "Fallback for very low-memory machines; lower Persian quality."
+    }
+  }
+}

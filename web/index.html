@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f2e9">
+  <title>امین ای‌آی — دستیار فارسی‌زبان</title>
+  <link rel="icon" href="/static/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#composer-input">رفتن به کادر پیام</a>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img">
+            <path d="M24 3.5 29.6 16 43 18.6 33 28.3 35.6 42 24 35.4 12.4 42 15 28.3 5 18.6 18.4 16Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="24" cy="24" r="3.4" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>امین <span>ای‌آی</span></h1>
+          <p>دستیار فارسی‌زبان، روی رایانه شما</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status" id="status" title="وضعیت موتور محلی">
+          <span class="status-dot" id="status-dot"></span>
+          <span id="status-text">در حال بررسی…</span>
+        </div>
+        <button class="icon-button" id="theme-button" type="button" aria-label="تغییر روشنایی" title="روشن / تاریک">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+        </button>
+        <button class="icon-button" id="new-chat-button" type="button" aria-label="گفتگوی جدید" title="گفتگوی جدید">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+        <button class="text-button" id="about-button" type="button">درباره</button>
+      </div>
+    </header>
+
+    <main class="chat-area" id="chat-area">
+      <section class="welcome" id="welcome">
+        <div class="welcome-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><path d="M24 3.5 29.6 16 43 18.6 33 28.3 35.6 42 24 35.4 12.4 42 15 28.3 5 18.6 18.4 16Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </div>
+        <h2>سلام، من امین هستم.</h2>
+        <p class="welcome-lead">یک دستیار فارسی‌زبان برای پرسش، توضیح و گفتگوی روزمره. همه‌چیز روی همین رایانه اجرا می‌شود.</p>
+        <div class="suggestions" id="suggestions">
+          <button type="button" class="suggestion" data-prompt="فتوسنتز را خیلی ساده و برای یک نوجوان توضیح بده.">
+            <span class="suggestion-title">توضیح ساده</span>
+            <span>فتوسنتز را برای یک نوجوان توضیح بده</span>
+          </button>
+          <button type="button" class="suggestion" data-prompt="یک شعر کوتاه فارسی درباره بهار بگو.">
+            <span class="suggestion-title">شعر و ادبیات</span>
+            <span>یک شعر کوتاه درباره بهار بگو</span>
+          </button>
+          <button type="button" class="suggestion" data-prompt="چهار جمله فارسی بنویس که هر چهار جمله با حرف «د» شروع شوند.">
+            <span class="suggestion-title">تمرین زبان</span>
+            <span>چهار جمله با حرف «د» بنویس</span>
+          </button>
+          <button type="button" class="suggestion" data-prompt="برای مطالعه روزانه یک برنامه ساده و واقع‌بینانه پیشنهاد بده.">
+            <span class="suggestion-title">برنامه‌ریزی</span>
+            <span>یک برنامه مطالعه روزانه پیشنهاد بده</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="messages" id="messages" aria-live="polite" aria-relevant="additions text"></div>
+    </main>
+
+    <footer class="composer-area">
+      <div class="composer-inner">
+        <form class="composer" id="composer" autocomplete="off">
+          <textarea id="composer-input" rows="1" maxlength="4000"
+            placeholder="پیام خود را بنویسید…" aria-label="متن پیام"></textarea>
+          <button class="send-button" id="send-button" type="submit" aria-label="ارسال پیام">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 9.5 14.5M20 4l-6.2 16-3.9-6.4L3.5 10Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="stop-button" id="stop-button" type="button" aria-label="توقف پاسخ" hidden>
+            <span></span>
+          </button>
+        </form>
+        <div class="composer-meta">
+          <p class="disclaimer">امین ممکن است اشتباه کند؛ پاسخ‌های مهم را بررسی کنید. این نسخه به اینترنت متصل نیست.</p>
+          <p class="speed" id="speed" aria-live="off"></p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <dialog class="about" id="about-dialog" aria-labelledby="about-title">
+    <div class="about-head">
+      <h2 id="about-title">درباره امین ای‌آی</h2>
+      <button class="icon-button" id="about-close" type="button" aria-label="بستن">✕</button>
+    </div>
+    <div class="about-body">
+      <p><strong>امین ای‌آی</strong> یک دستیار فارسی‌زبان است که رابط، رفتار و بسته‌بندی آن مستقل طراحی شده و روی یک مدل زبانی باز و کوچک اجرا می‌شود.</p>
+      <p>مدل پایه: <strong id="about-model">Qwen3-1.7B</strong> با مجوز <strong id="about-license">Apache-2.0</strong>. مدل پایه توسط Alibaba Qwen ساخته شده است. امین مدل پایه را از صفر نساخته و این نسخه هنوز آموزش اختصاصی فارسی ندیده است.</p>
+      <p>همه پردازش‌ها روی همین رایانه انجام می‌شود. گفتگوها در حافظه مرورگر می‌مانند و با تازه‌سازی صفحه پاک می‌شوند. این نسخه برای جست‌وجوی اینترنت یا ذخیره‌سازی دائمی گفتگو طراحی نشده است.</p>
+      <dl class="about-facts">
+        <div><dt>نسخه</dt><dd id="about-version">۰.۱</dd></div>
+        <div><dt>موتور</dt><dd id="about-backend">محلی</dd></div>
+        <div><dt>وضعیت</dt><dd>نمونه اولیه — مرحله ۱</dd></div>
+      </dl>
+      <p class="about-links">
+        <a id="about-link" href="https://huggingface.co/Qwen/Qwen3-1.7B" target="_blank" rel="noopener noreferrer">صفحه مدل پایه</a>
+      </p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <noscript>
+    <div class="noscript">برای استفاده از امین، جاوااسکریپت مرورگر باید فعال باشد.</div>
+  </noscript>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
