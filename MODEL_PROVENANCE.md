@@ -73,6 +73,23 @@ When distributing Amin AI or a model derived from it, keep:
 Amin AI must not be described as a model "created from scratch" or as an
 independently trained foundation model.
 
+## Stage 2 experiment (prepared, not trained)
+
+| Field | Value |
+|---|---|
+| Base | Qwen3-1.7B (unchanged) |
+| Adapter | none yet |
+| Training code | `training/scripts/train_qlora.py` |
+| Colab notebook | `training/notebooks/amin_qlora_colab.ipynb` |
+| Persona data | 30 project-owned examples |
+| Public data (local only) | Heydaritoday/Persian-Synthetic-Instruct, Apache-2.0, synthetic, filtered |
+| Evaluation gate | frozen 37-item set, before/after, human review |
+| Claim of improvement | none |
+
+No adapter, merged model or GGUF derived from training exists at the time of
+this record. When one is produced, add its hash, data manifest, training
+configuration, hardware and before/after results here.
+
 ## Change log
 
 | Date | Change | Effect on weights |

@@ -5,6 +5,11 @@
 Windows 10 execution is prepared but **not yet run on the target PC**, so Windows
 speed/RAM/VRAM numbers are explicitly marked pending.
 
+> **Post-report note (2026-12-02):** after the owner requested Stage 2, a Colab
+> QLoRA preparation kit, 30 persona examples and a filtered public Apache-2.0
+> dataset were added. **No training has been run and no improved model exists.**
+> See `training/README.md` and `docs/COLAB_SETUP.md`.
+
 ---
 
 ## 1. What was actually implemented

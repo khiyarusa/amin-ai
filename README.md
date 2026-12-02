@@ -69,6 +69,21 @@ LLAMA_BASE_URL=http://127.0.0.1:8080 .venv/bin/uvicorn app.main:app --port 8000
 
 ---
 
+## آموزش (مرحله ۲ — آماده‌سازی)
+
+یک کیت QLoRA برای Colab آماده شده است تا مدل پایه با داده فارسی آموزش ببیند.
+**هیچ آموزشی هنوز اجرا نشده و هیچ وزن جدیدی وجود ندارد.** اجرا با حساب Google
+خودتان انجام می‌شود؛ رمز یا کد تأیید را برای هیچ‌کس نفرستید.
+
+- نوتبوک: `training/notebooks/amin_qlora_colab.ipynb`
+- راهنمای Colab و ثبت‌نام: [`docs/COLAB_SETUP.md`](docs/COLAB_SETUP.md)
+- جزئیات فنی و داده: [`training/README.md`](training/README.md)
+
+داده عمومی پیش‌فرض `Heydaritoday/Persian-Synthetic-Instruct` با مجوز Apache-2.0
+است و به‌صورت خودکار فیلتر می‌شود. مجموعه ارزیابی هرگز وارد آموزش نمی‌شود.
+موفقیت آموزش فقط با همان ۳۷ پرسش و داوری انسانی سنجیده می‌شود؛ «آموزش دادم»
+یا «بهتر شد» بدون نتیجه قبل/بعد ادعا نمی‌شود.
+
 ## ارزیابی کیفیت
 
 مجموعه ارزیابی در `eval/persian_eval.jsonl` قرار دارد: ۳۷ پرسش در دسته‌های هویت، دستور زبان، درک متن، استدلال، توضیح، واقعیت‌ها، گفتگوی چندنوبتی، پیروی از دستور، ایمنی و فرهنگ.
@@ -143,4 +158,5 @@ CI در `.github/workflows/ci.yml` فقط تست‌های سبک را اجرا �
 - [نصب ویندوز](docs/WINDOWS_SETUP.md)
 - [ارزیابی](docs/EVALUATION.md)
 - [داده و مسیر آموزش](docs/DATA_AND_TRAINING.md)
+- [راهنمای Colab](docs/COLAB_SETUP.md)
 - [گزارش مرحله ۱](docs/STAGE1_REPORT.md)

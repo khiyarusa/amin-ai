@@ -25,6 +25,11 @@ artifacts/*
 !artifacts/.gitkeep
 !artifacts/README.md
 
+# --- Training data and generated adapters (large/local) ---
+data/curated/public_fa_raw*
+data/curated/.cache/
+training/output/
+
 # --- Evaluation outputs (real runs are local artifacts) ---
 eval/results/*
 !eval/results/.gitkeep
