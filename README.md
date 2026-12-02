@@ -100,6 +100,7 @@ amin-ai/
 ├── runtime/              # باینری llama.cpp (در Git نیست) + manifest با هش
 ├── data/curated/         # محل داده آموزش آینده (خالی در مرحله ۱)
 ├── training/             # محل اسکریپت‌های فاین‌تیون آینده (مرحله ۲)
+├── artifacts/            # آداپتر/وزن تولیدشده آینده (در Git نیست)
 └── .github/workflows/    # CI بدون دانلود مدل
 ```
 
@@ -118,7 +119,7 @@ amin-ai/
 ## مجوز و انتساب
 
 - کد این پروژه: **MIT** (فایل [`LICENSE`](LICENSE)).
-- مدل پایه: **Qwen3-1.7B**، ساخته Alibaba Qwen، مجوز **Apache-2.0**.
+- مدل پایه: **Qwen3-1.7B**، ساخته Alibaba Qwen، مجوز **Apache-2.0** (متن کامل: [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt)).
 - موتور استنتاج: **llama.cpp** (ggml-org)، مجوز MIT.
 - فونت: **Vazirmatn**، مجوز SIL OFL 1.1.
 

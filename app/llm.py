@@ -175,10 +175,11 @@ class LlamaClient:
 
     @staticmethod
     def _error_message(status: int, body: str) -> str:
-        # Keep upstream details out of the UI, but give the operator a hint in logs.
-        snippet = body.strip().replace("\n", " ")[:300]
+        # Do not include the upstream body: it can echo prompt text, and this
+        # string is both shown to the user and written to logs.
+        del body
         if status in (400, 422):
-            return f"درخواست برای مدل معتبر نبود (کد {status}). {snippet}"
+            return "درخواست برای مدل معتبر نبود. لطفاً گفتگوی جدیدی شروع کنید."
         if status == 404:
             return "مسیر مدل محلی پیدا نشد. نسخه llama.cpp را بررسی کنید."
-        return f"موتور محلی خطا داد (کد {status}). {snippet}"
+        return f"موتور محلی خطا داد (کد {status}). جزئیات در پنجره اجرا دیده می‌شود."

@@ -14,14 +14,14 @@ The following third-party components are used or redistributed with Amin AI.
 - Required attribution: "Built on Qwen3-1.7B by Alibaba Qwen, licensed under
   Apache-2.0."
 
-A copy of the Apache License 2.0 is available at:
-https://www.apache.org/licenses/LICENSE-2.0
+A copy of the Apache License 2.0 is included at `licenses/Apache-2.0.txt`.
 
 ## llama.cpp
 
 - Copyright: The ggml authors and contributors
 - License: MIT
 - Source: https://github.com/ggml-org/llama.cpp
+- License text: `licenses/llama.cpp-MIT.txt`
 - Version used: b12929
 - Binaries are downloaded from the official GitHub release and verified by
   SHA-256 in `runtime/manifest.json`; they are not committed.

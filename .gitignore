@@ -20,6 +20,11 @@ runtime/*.tar.gz
 logs/
 *.log
 
+# --- Generated model artifacts ---
+artifacts/*
+!artifacts/.gitkeep
+!artifacts/README.md
+
 # --- Evaluation outputs (real runs are local artifacts) ---
 eval/results/*
 !eval/results/.gitkeep

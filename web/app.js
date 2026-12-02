@@ -28,6 +28,7 @@ const state = {
   busy: false,
   controller: null,
   streamText: "",
+  generation: 0,
 };
 
 const faNumber = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 });
@@ -296,6 +297,7 @@ async function runAssistant() {
   hideWelcome();
   setBusy(true);
   state.streamText = "";
+  const generation = state.generation;
   const article = addMessage("assistant", "");
   article.dataset.raw = "";
   setTyping(article);
@@ -316,6 +318,7 @@ async function runAssistant() {
     });
 
     await readSse(response, async (event) => {
+      if (generation !== state.generation) return;
       if (event.type === "delta") {
         state.streamText += event.text;
         article.dataset.raw = state.streamText;
@@ -342,6 +345,7 @@ async function runAssistant() {
       els.speed.textContent = `سرعت: ${n(finalMeta.tokens / (finalMeta.ms / 1000))} توکن بر ثانیه`;
     }
   } catch (error) {
+    if (generation !== state.generation) return;
     if (error.name === "AbortError") {
       const text = state.streamText.trim();
       if (text) {
@@ -360,6 +364,7 @@ async function runAssistant() {
       setStatus("down");
     }
   } finally {
+    if (generation !== state.generation) return;
     state.controller = null;
     setBusy(false);
     if (!failed) els.input.focus();
@@ -400,9 +405,12 @@ els.suggestions.addEventListener("click", (event) => {
 });
 
 els.newChat.addEventListener("click", () => {
+  state.generation += 1;
   if (state.busy) state.controller?.abort();
   state.messages = [];
   state.streamText = "";
+  state.controller = null;
+  setBusy(false);
   els.messages.innerHTML = "";
   els.welcome.hidden = false;
   els.speed.textContent = "";
