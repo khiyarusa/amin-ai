@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import inspect
 import json
+import math
 import sys
 import traceback
 from pathlib import Path
@@ -240,6 +241,12 @@ def main() -> int:
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    steps_per_epoch = math.ceil(
+        len(train_features) / max(1, args.batch_size * args.grad_accum)
+    )
+    total_steps = max(1, math.ceil(steps_per_epoch * args.epochs))
+    warmup_steps = max(1, int(total_steps * 0.03))
+
     training_kwargs: dict[str, Any] = {
         "output_dir": str(out_dir / "checkpoints"),
         "per_device_train_batch_size": args.batch_size,
@@ -248,7 +255,7 @@ def main() -> int:
         "learning_rate": args.lr,
         "num_train_epochs": args.epochs,
         "lr_scheduler_type": "cosine",
-        "warmup_ratio": 0.03,
+        "warmup_steps": warmup_steps,
         "logging_steps": 10,
         "save_strategy": "steps",
         "save_steps": 100,
@@ -268,6 +275,16 @@ def main() -> int:
     eval_key = "eval_strategy" if "eval_strategy" in params else "evaluation_strategy"
     training_kwargs[eval_key] = "steps"
     training_kwargs["eval_steps"] = 100
+
+    # Transformers occasionally renames/removes TrainingArguments fields.
+    # Drop anything this installed version does not accept and report it.
+    unsupported = [key for key in training_kwargs if key not in params]
+    for key in unsupported:
+        print(f"WARNING: TrainingArguments has no '{key}'; dropping it.")
+        training_kwargs.pop(key, None)
+    training_kwargs["warmup_steps"] = min(
+        warmup_steps, max(1, total_steps)
+    )
 
     training_args = TrainingArguments(**training_kwargs)
 
