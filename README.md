@@ -171,5 +171,6 @@ CI در `.github/workflows/ci.yml` فقط تست‌های سبک را اجرا �
 - [ارزیابی](docs/EVALUATION.md)
 - [داده و مسیر آموزش](docs/DATA_AND_TRAINING.md)
 - [راهنمای Colab](docs/COLAB_SETUP.md)
+- [آموزش در Colab — خیلی ساده](docs/TRAIN_SIMPLE_FA.md)
 - [گزارش مرحله ۱](docs/STAGE1_REPORT.md)
 - [گزارش جست‌وجو و لایه ایرانی](docs/STAGE2_SEARCH.md)
