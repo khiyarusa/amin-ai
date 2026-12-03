@@ -30,6 +30,14 @@ Qwen3-1.7B آموزش می‌دهیم. یعنی مدل یاد می‌گیرد ب
 
 ---
 
+## ساده‌ترین راه: مستقیم از GitHub
+
+این لینک را باز کن:
+
+<https://colab.research.google.com/github/khiyarusa/amin-ai/blob/main/training/notebooks/amin_qlora_colab.ipynb>
+
+نوتبوک خودش پروژه را از GitHub می‌خواند و نیازی به ZIP نیست.
+
 ## مرحله ۱ — فایل پروژه را در Drive بگذار
 
 فایل `amin-ai-colab.zip` را در ریشه Google Drive خودت بگذار:

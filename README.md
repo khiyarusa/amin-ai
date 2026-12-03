@@ -4,6 +4,10 @@
 
 **نسخه ۰.۲ — جست‌وجوی منبع‌دار + لایه فرهنگی ایران**
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/khiyarusa/amin-ai/blob/main/training/notebooks/amin_qlora_colab.ipynb)
+
+**مخزن:** <https://github.com/khiyarusa/amin-ai>
+
 ---
 
 ## این نسخه چه چیزی هست؟
