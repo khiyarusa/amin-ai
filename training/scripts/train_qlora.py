@@ -14,6 +14,7 @@ import argparse
 import inspect
 import json
 import sys
+import traceback
 from pathlib import Path
 from typing import Any
 
@@ -144,7 +145,27 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--dry-run", action="store_true", help="tokenize only; no GPU/model")
     parser.add_argument("--resume", default="", help="checkpoint dir to resume from")
+    parser.add_argument("--no-auto-fit", action="store_true", help="do not shrink 4B settings automatically")
     args = parser.parse_args()
+
+    # A 4B model with 1.7B-sized batches does not fit on a free 16 GB T4.
+    # These defaults are deliberately conservative; override with --no-auto-fit.
+    if not args.no_auto_fit and "4b" in args.model.lower():
+        if args.batch_size > 1:
+            print("AUTO-FIT: 4B -> batch-size 1 (T4 memory)")
+            args.batch_size = 1
+        if args.max_seq_len > 1536:
+            print("AUTO-FIT: 4B -> max-seq-len 1536")
+            args.max_seq_len = 1536
+        if args.grad_accum < 16:
+            print("AUTO-FIT: 4B -> grad-accum 16")
+            args.grad_accum = 16
+        if args.lora_r < 32:
+            print("AUTO-FIT: 4B -> lora-r 32")
+            args.lora_r = 32
+        if args.lr > 1e-4:
+            print("AUTO-FIT: 4B -> lr 1e-4")
+            args.lr = 1e-4
 
     train_rows = load_jsonl(Path(args.train))
     valid_rows = load_jsonl(Path(args.valid))
@@ -293,5 +314,29 @@ def main() -> int:
     return 0
 
 
+def safe_main() -> int:
+    try:
+        return main()
+    except SystemExit:
+        raise
+    except BaseException:
+        traceback.print_exc()
+        try:
+            out = ROOT / "training" / "output"
+            out.mkdir(parents=True, exist_ok=True)
+            (out / "train-error.log").write_text(
+                traceback.format_exc(), encoding="utf-8"
+            )
+            print(f"\nFull error saved to {out / 'train-error.log'}")
+        except Exception:
+            pass
+        print(
+            "\nTRAINING FAILED. If the traceback mentions CUDA out of memory, "
+            "rerun with --batch-size 1 --max-seq-len 1024. If it mentions an "
+            "import or version error, install training/requirements-colab.txt."
+        )
+        return 1
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(safe_main())

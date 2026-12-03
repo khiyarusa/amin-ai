@@ -104,6 +104,12 @@ and can run out of memory. Try only after the 1.7B run works:
 python training/scripts/train_qlora.py   --model Qwen/Qwen3-4B --batch-size 1 --grad-accum 16   --max-seq-len 1536 --lora-r 32 --lr 1e-4   --out training/output/adapter-4b
 ```
 
+`train_qlora.py` now auto-fits 4B runs: batch=1, seq=1536, grad-accum>=16,
+LoRA r>=32, lr<=1e-4. Override only deliberately with `--no-auto-fit`.
+
+If you still get CUDA OOM, use `--batch-size 1 --max-seq-len 1024` and
+`--grad-accum 32`.
+
 Merging/export works the same with `--base Qwen/Qwen3-4B`. The target 8 GB PC can
 run a Q4 4B, but speed must be measured; do not assume it is fast.
 
