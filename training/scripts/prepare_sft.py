@@ -102,6 +102,8 @@ def load_eval_prompts(path: Path) -> tuple[list[str], list[set[str]]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Prepare Amin SFT data.")
     parser.add_argument("--persona", default=str(ROOT / "data/curated/amin_persona_fa.jsonl"))
+    parser.add_argument("--reasoning", default=str(ROOT / "data/curated/amin_reasoning_fa.jsonl"))
+    parser.add_argument("--knowledge", default=str(ROOT / "data/knowledge/iran_culture.jsonl"))
     parser.add_argument("--public", default=str(ROOT / "data/curated/public_fa_raw.jsonl"))
     parser.add_argument("--eval", default=str(ROOT / "eval/persian_eval.jsonl"))
     parser.add_argument("--out", default=str(ROOT / "training/output"))
@@ -109,15 +111,44 @@ def main() -> int:
     parser.add_argument("--valid-ratio", type=float, default=0.02)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--near-overlap", type=float, default=0.72)
+    parser.add_argument("--quality-repeat", type=int, default=2, help="oversample persona/reasoning/KB rows")
     args = parser.parse_args()
 
-    sources = [Path(args.persona), Path(args.public)]
+    sources = [
+        (Path(args.persona), "amin_persona"),
+        (Path(args.reasoning), "amin_reasoning"),
+        (Path(args.knowledge), "amin_kb"),
+        (Path(args.public), "public"),
+    ]
     raw: list[tuple[dict, str]] = []
-    for path in sources:
+    for path, label in sources:
         if not path.exists():
             print(f"missing source (skipped): {path}")
             continue
-        label = "amin_persona" if path == Path(args.persona) else "public"
+        if label == "amin_kb":
+            for row in load_jsonl(path):
+                title = row.get("title", "").strip()
+                content = row.get("content", "").strip()
+                if not title or not content:
+                    continue
+                for question in (f"{title} را کوتاه معرفی کن.", f"درباره {title} توضیح بده."):
+                    raw.append(
+                        (
+                            {
+                                "messages": [
+                                    {"role": "user", "content": question},
+                                    {"role": "assistant", "content": content},
+                                ],
+                                "meta": {
+                                    "source": "amin_kb",
+                                    "license": "project-owned",
+                                    "topic": "culture",
+                                },
+                            },
+                            label,
+                        )
+                    )
+            continue
         for row in load_jsonl(path):
             raw.append((row, label))
 
@@ -203,6 +234,18 @@ def main() -> int:
     valid = kept[:valid_count]
     train = kept[valid_count:]
 
+    # High-quality, project-authored examples are deliberately oversampled so
+    # the small model spends more capacity on Persian tone/reasoning/culture.
+    quality_sources = {"amin_persona", "amin_reasoning", "amin_kb"}
+    if args.quality_repeat > 1:
+        extra = [
+            row for row in train
+            if row["meta"]["source"] in quality_sources
+            for _ in range(args.quality_repeat - 1)
+        ]
+        train.extend(extra)
+        rng.shuffle(train)
+
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -225,6 +268,20 @@ def main() -> int:
                 "name": "amin_persona",
                 "path": str(Path(args.persona).relative_to(ROOT)),
                 "license": "project-owned",
+                "repeat": args.quality_repeat,
+            },
+            {
+                "name": "amin_reasoning",
+                "path": str(Path(args.reasoning).relative_to(ROOT)),
+                "license": "project-owned",
+                "note": "Template-generated arithmetic/logic practice; not evaluation data.",
+                "repeat": args.quality_repeat,
+            },
+            {
+                "name": "amin_kb",
+                "path": str(Path(args.knowledge).relative_to(ROOT)),
+                "license": "project-owned summaries with Wikipedia source links",
+                "repeat": args.quality_repeat,
             },
             {
                 "name": "public_persian_synthetic",
@@ -247,7 +304,7 @@ def main() -> int:
             "total": len(kept),
             "train": len(train),
             "valid": len(valid),
-            "by_input": dict(stats),
+            "by_input_before_repeat": dict(stats),
             "topics": dict(topics.most_common(20)),
             "removed": dict(removed),
         },

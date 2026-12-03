@@ -29,11 +29,18 @@ committed.
 
 ## Data
 
-### Project persona set (committed)
+### Project-authored sets (committed)
 
-`data/curated/amin_persona_fa.jsonl` — 30 hand-written Persian examples for
-Amin's identity, tone, honesty, refusals and basic Iranian cultural context.
-License: project-owned. This is intentionally small; it is not enough alone.
+- `data/curated/amin_persona_fa.jsonl` — 30 examples for Amin's identity, tone,
+  honesty, refusals and basic Iranian cultural context.
+- `data/curated/amin_reasoning_fa.jsonl` — 150 template-generated Persian
+  arithmetic, percentage, sequence, comparison and time examples with short
+  solutions. Project-owned; **not** evaluation data.
+- `data/knowledge/iran_culture.jsonl` — 34 cultural entries. `prepare_sft.py`
+  turns each into two instruction examples.
+
+These high-quality sets are oversampled twice by default (`--quality-repeat 2`)
+so a small model spends more capacity on Persian tone, reasoning and culture.
 
 ### Public general set (downloaded, not committed)
 
@@ -83,8 +90,22 @@ optional eval → eval/results/ → copy to Drive
 
 Training defaults: 4-bit NF4, LoRA r=16/alpha=32, 1 epoch, batch 2, gradient
 accumulation 8, max sequence 2048, cosine LR 2e-4, paged AdamW 8-bit. On a free
-T4 this is roughly 1.5–3 hours for 1,800 examples; Colab may disconnect, in which
-case rerun the training cell with `--resume training/output/adapter/checkpoints/checkpoint-XXX`.
+T4 this is roughly 2–3.5 hours for a mixed set of about 2,000–2,300 examples;
+Colab may disconnect, in which case rerun the training cell with
+`--resume training/output/adapter/checkpoints/checkpoint-XXX`.
+
+### Optional 4B "smarter" profile
+
+A 4B model is measurably stronger at reasoning, but QLoRA on a free T4 is slower
+and can run out of memory. Try only after the 1.7B run works:
+
+```bash
+# batch 1, shorter context, more accumulation
+python training/scripts/train_qlora.py   --model Qwen/Qwen3-4B --batch-size 1 --grad-accum 16   --max-seq-len 1536 --lora-r 32 --lr 1e-4   --out training/output/adapter-4b
+```
+
+Merging/export works the same with `--base Qwen/Qwen3-4B`. The target 8 GB PC can
+run a Q4 4B, but speed must be measured; do not assume it is fast.
 
 If OOM:
 
