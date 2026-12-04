@@ -10,6 +10,23 @@
 
 ---
 
+## اجرای API روی Colab (موقت)
+
+اگر می‌خواهی یک مدل قوی‌تر را روی GPU رایگان Colab اجرا کنی و از هر جای دیگری با
+**Base URL** و **API Key** به آن وصل شوی، این نوتبوک را باز کن:
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/khiyarusa/amin-ai/blob/main/training/notebooks/amin_api_colab.ipynb)
+
+- مدل پیشنهادی: `qwen3.5:9b` (حدود ۶.۶ گیگابایت، مجوز Apache-2.0)
+- API سازگار با OpenAI: `/v1/chat/completions`، `/v1/models`
+- کلید API تصادفی و لینک HTTPS موقت
+- راهنمای کامل: [`docs/COLAB_API_FA.md`](docs/COLAB_API_FA.md)
+
+> این سرویس موقت است و با بستن Colab قطع می‌شود. برای سرویس دائمی از GPU
+> اجاره‌ای یا سرور خودت استفاده کن. کلید API را منتشر نکن.
+
+---
+
 ## این نسخه چه چیزی هست؟
 
 امین یک محصول مستقل با رابط فارسی و راست‌به‌چپ است که روی یک مدل زبانی باز و کوچک به نام **Qwen3-1.7B** (مجوز Apache-2.0) بنا شده است. مدل روی رایانه شما اجرا می‌شود.
