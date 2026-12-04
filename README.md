@@ -18,6 +18,7 @@
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/khiyarusa/amin-ai/blob/main/training/notebooks/amin_api_colab.ipynb)
 
 - مدل پیشنهادی: `qwen3.5:9b` (حدود ۶.۶ گیگابایت، مجوز Apache-2.0)
+- پنجره زمینه ۳۲ هزار توکن (قابل تنظیم تا ۶۴ هزار)
 - API سازگار با OpenAI: `/v1/chat/completions`، `/v1/models`
 - کلید API تصادفی و لینک HTTPS موقت
 - راهنمای کامل: [`docs/COLAB_API_FA.md`](docs/COLAB_API_FA.md)
